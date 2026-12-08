@@ -17,21 +17,16 @@ def balanced_camel_case_reward(prompts, completions, ground_truth, **kwargs):
     for comp, truth in zip(completions, ground_truth):
         clean_out = comp.strip()
         truth = truth.strip()
-
         if clean_out == truth:
             rewards.append(1.0)
             continue
-
         score = 0.0
-        if "_" not in clean_out and clean_out:
-            score += 0.3
         if clean_out and clean_out[0].islower():
             score += 0.2
         if clean_out.isalnum():
             score += 0.2
-        if clean_out.lower() == truth.lower():
-            score += 0.2
-
+            if clean_out.lower() == truth.lower():
+                score += 0.5
         rewards.append(min(score, 0.9))
     return rewards
 
@@ -39,10 +34,12 @@ def balanced_camel_case_reward(prompts, completions, ground_truth, **kwargs):
 training_args = GRPOConfig(
     output_dir="./grpo_camelcase_out",
     learning_rate=5e-6,
+    beta=0.04,
     per_device_train_batch_size=4,
     num_generations=4,
     max_completion_length=32,
-    num_train_epochs=3,
+    num_train_epochs=2,
+    optim="adafactor",
     logging_steps=1,
     save_strategy="epoch",
     save_total_limit=2,
@@ -52,7 +49,7 @@ training_args = GRPOConfig(
 if __name__ == "__main__":
     # 4. Initialize Trainer
     trainer = GRPOTrainer(
-        model="Qwen/Qwen2.5-0.5B-Instruct",
+        model="./grpo_camelcase_out/checkpoint-1000",
         reward_funcs=balanced_camel_case_reward,
         args=training_args,
         train_dataset=dataset,

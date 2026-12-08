@@ -13,21 +13,16 @@ def balanced_camel_case_reward(prompts, completions, ground_truth, **kwargs):
     for comp, truth in zip(completions, ground_truth):
         clean_out = comp.strip()
         truth = truth.strip()
-
         if clean_out == truth:
             rewards.append(1.0)
             continue
-
         score = 0.0
-        if "_" not in clean_out and clean_out:
-            score += 0.3
         if clean_out and clean_out[0].islower():
             score += 0.2
         if clean_out.isalnum():
             score += 0.2
-        if clean_out.lower() == truth.lower():
-            score += 0.2
-
+            if clean_out.lower() == truth.lower():
+                score += 0.5
         rewards.append(min(score, 0.9))
     return rewards
 

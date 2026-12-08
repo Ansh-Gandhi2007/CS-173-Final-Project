@@ -6,13 +6,14 @@
 #SBATCH --ntasks=1
 #SBATCH --gpus-per-node=1
 #SBATCH --cpus-per-task=8
-#SBATCH --time=01:00:00
+#SBATCH --time=02:00:00
 #SBATCH --partition=gpu
 
 set -e
 
 module load anaconda
 conda activate rl_env
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 # Run unit tests, training, and evaluation
 pytest test_grpo.py
