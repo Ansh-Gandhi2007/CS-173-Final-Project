@@ -17,11 +17,11 @@ def balanced_camel_case_reward(prompts, completions, ground_truth, **kwargs):
     for comp, truth in zip(completions, ground_truth):
         clean_out = comp.strip()
         truth = truth.strip()
-        
+
         if clean_out == truth:
             rewards.append(1.0)
             continue
-            
+
         score = 0.0
         if "_" not in clean_out and clean_out:
             score += 0.3
@@ -31,7 +31,7 @@ def balanced_camel_case_reward(prompts, completions, ground_truth, **kwargs):
             score += 0.2
         if clean_out.lower() == truth.lower():
             score += 0.2
-            
+
         rewards.append(min(score, 0.9))
     return rewards
 
@@ -44,35 +44,37 @@ training_args = GRPOConfig(
     max_completion_length=32,
     num_train_epochs=3,
     logging_steps=1,
-    save_strategy="no",
-    report_to="none"
+    save_strategy="epoch",
+    save_total_limit=2,
+    report_to="none",
 )
 
-# 4. Initialize Trainer
-trainer = GRPOTrainer(
-    model="Qwen/Qwen2.5-0.5B-Instruct",
-    reward_funcs=balanced_camel_case_reward,
-    args=training_args,
-    train_dataset=dataset,
-)
+if __name__ == "__main__":
+    # 4. Initialize Trainer
+    trainer = GRPOTrainer(
+        model="Qwen/Qwen2.5-0.5B-Instruct",
+        reward_funcs=balanced_camel_case_reward,
+        args=training_args,
+        train_dataset=dataset,
+    )
 
-print("Starting GRPO training...")
-trainer.train()
+    print("Starting GRPO training...")
+    trainer.train()
 
-# 5. Generate and Save Training Curve
-history = trainer.state.log_history
-steps = [x["step"] for x in history if "reward" in x]
-rewards = [x["reward"] for x in history if "reward" in x]
+    # 5. Generate and Save Training Curve
+    history = trainer.state.log_history
+    steps = [x["step"] for x in history if "reward" in x]
+    rewards = [x["reward"] for x in history if "reward" in x]
 
-if steps and rewards:
-    plt.figure(figsize=(8, 5))
-    plt.plot(steps, rewards, marker="o", linestyle="-", color="#2b5c8f", label="Mean Group Reward")
-    plt.title("GRPO Training Curve: snake_case to camelCase")
-    plt.xlabel("Training Step")
-    plt.ylabel("Average Reward (0.0 to 1.0)")
-    plt.ylim(-0.05, 1.05)
-    plt.grid(True, linestyle="--", alpha=0.6)
-    plt.legend()
-    plt.tight_layout()
-    plt.savefig("training_curve.png", dpi=300)
-    print("Saved training_curve.png successfully!")
+    if steps and rewards:
+        plt.figure(figsize=(8, 5))
+        plt.plot(steps, rewards, marker="o", linestyle="-", color="#2b5c8f", label="Mean Group Reward")
+        plt.title("GRPO Training Curve: snake_case to camelCase")
+        plt.xlabel("Training Step")
+        plt.ylabel("Average Reward (0.0 to 1.0)")
+        plt.ylim(-0.05, 1.05)
+        plt.grid(True, linestyle="--", alpha=0.6)
+        plt.legend()
+        plt.tight_layout()
+        plt.savefig("training_curve.png", dpi=300)
+        print("Saved training_curve.png successfully!")

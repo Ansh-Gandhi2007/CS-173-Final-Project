@@ -1,3 +1,5 @@
-__pycache__/
-.pytest_cache/
 grpo_camelcase_out/
+__pycache__/
+*.pyc
+slurm-*.out
+slurm-*.err

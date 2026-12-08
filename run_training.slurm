@@ -9,9 +9,12 @@
 #SBATCH --time=01:00:00
 #SBATCH --partition=gpu
 
+set -e
+
 module load anaconda
 conda activate rl_env
 
-# Run unit tests and training
+# Run unit tests, training, and evaluation
 pytest test_grpo.py
 python train_grpo.py
+python eval_model.py
